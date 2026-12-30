@@ -1,0 +1,19 @@
+# Lean 4 build caches and dependencies
+.lake/
+lean/.lake/
+*.olean
+*.ilean
+*.trace
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# OS and editor metadata
+.DS_Store
+*.swp
+*~

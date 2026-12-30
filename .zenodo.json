@@ -1,0 +1,33 @@
+{
+  "title": "Quaternionic and Vector-Valued Grothendieck Constant Lower Bounds via Negative Cubic Harmonics: Formal Lean 4.36.0 Proofs and Certified Interval-Arithmetic Packages",
+  "description": "Formal Lean 4.36.0 (Mathlib v4.36.0) proofs and standalone python-flint Arb interval-arithmetic computer-assisted proofs establishing new lower bounds on the quaternionic Grothendieck constant K_G^H and finite- and infinite-dimensional vector-valued Grothendieck constants K_G(d -> n). Key certified bounds include K_G^H >= 1.2106 (closing 92.7% of the gap between Briet-Buhrman-Toner 32/(9*pi) ~= 1.13177 and Friedland-Lai-Lim 1.216786403 via flint.arb CAP), K_G^H >= K_G(inf -> 4) >= 640/(171*pi) > 1.191335 (closing 70.1% of the gap, unconditionally formalized in Lean 4.36.0 with 228/228 theorems strictly on standard axioms), K_G(3 -> 2) >= 1.1142 (beating Designolle-Vertesi-Pokutta 1.1028 by +0.0114 and Hughes 1.09336135), and K_G(4 -> 2) >= 1.164 (strongest interval-arithmetic-certified bound, alongside Lemma P5 characterizing the pointwise degree-5 obstruction on S^3).",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Lyle, Wayde",
+      "affiliation": "Independent (Isle of Man)"
+    }
+  ],
+  "keywords": [
+    "Grothendieck constant",
+    "quaternionic Grothendieck constant",
+    "vector-valued Grothendieck inequality",
+    "Lean 4",
+    "Mathlib",
+    "formal verification",
+    "computer-assisted proof",
+    "interval arithmetic",
+    "python-flint",
+    "Arb",
+    "spherical harmonics",
+    "Wiener chaos"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25768065",
+      "relation": "isNewVersionOf",
+      "scheme": "doi"
+    }
+  ]
+}
