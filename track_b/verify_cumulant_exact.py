@@ -56,7 +56,9 @@ def weight(r, edges):
     """number of perfect matchings of the 3r half-edges giving this labelled multigraph: (3!)^r / prod(edge multiplicity!)"""
     w = F(factorial(3)**r)
     for e in set(edges): w /= factorial(edges.count(e))
-    assert w.denominator == 1; return int(w)
+    if w.denominator != 1:
+        raise ValueError(f"Expected integer multigraph weight, got {w}")
+    return int(w)
 def cumulant_table(r):
     t = defaultdict(int); lab = defaultdict(int)
     for g in graphs(r):
@@ -111,7 +113,8 @@ class Expr:
             ends = defaultdict(list)
             for i, v in enumerate(vs):
                 for l in v: ends[l].append(i)
-            assert all(len(e) == 2 and e[0] != e[1] for e in ends.values())
+            if not all(len(e) == 2 and e[0] != e[1] for e in ends.values()):
+                raise ValueError("Invalid tensor network contraction edge")
             out[CLASS[canon(len(vs), [tuple(e) for e in ends.values()])]] += c
         return {k: v for k, v in out.items() if v}
 def new(k): return ['e%d' % next(Expr.n) for _ in range(k)]
@@ -142,7 +145,11 @@ one_term = [("<FG,FG> = J1", FG(a, b, c)*FG(a, b, c), 'J1'), ("<FG,R> = J4", FG(
             ("tr M^3 = J5", M(a, b, c, d)*M(c, d, e, f)*M(e, f, a, b), 'J5'), ("tr M^3 P = J6", M(a, b, c, d)*M(c, d, e, f)*M(e, f, b, a), 'J6')]
 check('2d ' + ', '.join(n for n, _, _ in one_term), all(x.graph() == {j: 1} for _, x, j in one_term))
 kinds = lambda p, q, r, s_: [('s', FF(p, q, r, s_)), ('c', FF(p, r, q, s_)), ('c', FF(p, s_, q, r))]; tally = defaultdict(int)
-for (k1, x), (k2, y), (k3, z) in itertools.product(kinds(a, b, c, d), kinds(c, d, e, f), kinds(e, f, a, b)): (j, v), = (x*y*z).graph().items(); assert v == 1; tally[(k1+k2+k3).count('s'), j] += 1
+for (k1, x), (k2, y), (k3, z) in itertools.product(kinds(a, b, c, d), kinds(c, d, e, f), kinds(e, f, a, b)):
+    (j, v), = (x*y*z).graph().items()
+    if v != 1:
+        raise ValueError(f"Expected unit coefficient, got {v}")
+    tally[(k1+k2+k3).count('s'), j] += 1
 check('2e 27 terms of tr S^3 by number of straight factors', dict(tally) == {(3, 'J1'): 1, (2, 'J4'): 6, (1, 'J5'): 12, (0, 'J5'): 4, (0, 'J6'): 4}, dict(tally))
 
 # ------------------------------------------------------------------ 3. diagram formula against direct polynomial moments
@@ -181,7 +188,9 @@ for trial in range(6):
         X[tuple(m)] += v
         for (p, q), s in (((i, j), k), ((i, k), j), ((j, k), i)):
             if p == q: m = [0]*dim; m[s] += 1; X[tuple(m)] -= v
-    X2 = pmul(X, X); X4 = pmul(X2, X2); m2, m4, m6 = gauss(X2), gauss(X4), gauss(pmul(X4, X2)); assert gauss(X) == 0 and gauss(pmul(X2, X)) == 0
+    X2 = pmul(X, X); X4 = pmul(X2, X2); m2, m4, m6 = gauss(X2), gauss(X4), gauss(pmul(X4, X2))
+    if gauss(X) != 0 or gauss(pmul(X2, X)) != 0:
+        raise ValueError("Odd Gaussian moment did not vanish")
     val = {n[:2]: tensor_contract(T, r, ed) for n, (r, ed) in NAMES.items()}
     ok3 &= m2 == 6*sum(v*v for v in T.values()) and m4-3*m2**2 == sum(c4[k]*val[k] for k in c4) and m6-15*m4*m2+30*m2**3 == sum(c6[k]*val[k] for k in c6)
 check('3  E X^2 = 6|A|^2 and both cumulant formulas agree with direct exact moments (6 random integer tensors)', ok3)

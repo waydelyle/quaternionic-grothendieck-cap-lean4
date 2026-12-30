@@ -44,7 +44,7 @@ def make_fig1():
         ("Arb CAP Full (Theorem A)\nP1 - (4/5) P3 + Cubic Chaos", 1.2106, "#c92a2a", f"{(1.2106 - bbt) / gap * 100:.1f}%"),
     ]
 
-    fig, ax = plt.subplots(figsize=(8.6, 4.6), dpi=140)
+    fig, ax = plt.subplots(figsize=(8.6, 4.9), dpi=140)
     y_pos = np.arange(len(entries))
 
     # Shaded regions
@@ -95,7 +95,7 @@ def make_fig1():
     ax.annotate(
         "Only 0.00619\nremaining",
         xy=(1.2137, 4.65),
-        xytext=(1.158, 4.52),
+        xytext=(1.158, 4.36),
         fontsize=8.2,
         fontweight="bold",
         color="#b02a37",
@@ -115,7 +115,16 @@ def make_fig1():
     ax.spines["right"].set_visible(False)
     ax.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=8.0)
 
-    fig.tight_layout()
+    fig.tight_layout(rect=[0.0, 0.055, 1.0, 1.0])
+    fig.text(
+        0.5,
+        0.018,
+        "Gap closure to Friedland-Lai-Lim (1.21679): 92.7% from BBT (1.13177), 87.4% from composition bound (1.16751), 83.9% from Davie-Reeds (1.17839).",
+        ha="center",
+        va="center",
+        fontsize=7.6,
+        color="#495057",
+    )
     out_path = OUT_DIR / "fig1_kgh_gap_closure.png"
     fig.savefig(out_path, dpi=140)
     plt.close(fig)
@@ -127,16 +136,16 @@ def make_fig2():
 
     # Panel (a): K_G(3->2) and K_G(4->2) comparison
     items_a = [
-        ("Hughes (Dec 2026)", 1.09336, "#868e96"),
+        ("Hughes Lean (Dec 2026)", 1.09336, "#868e96"),
         ("DVP Lasserre-SDP (2026)", 1.10280, "#495057"),
         ("Thm 5 Radial CAP", 1.10665, "#1c7ed6"),
-        ("Thm B Arb CAP [Record]", 1.11420, "#c92a2a"),
+        ("Thm B Arb CAP [Best]", 1.11420, "#c92a2a"),
         ("", np.nan, "none"),
         ("Lean 4.36.0 (KG42)", 1.15259, "#2b8a3e"),
         ("Thm 5 Radial CAP", 1.15796, "#1c7ed6"),
-        ("Thm C Arb CAP [Best CAP]", 1.16400, "#d9480f"),
-        ("DVP Lasserre-SDP (2026)", 1.17410, "#495057"),
-        ("Bene-Vertesi Ceiling", 1.18656, "#5f3dc4"),
+        ("Thm C Arb CAP [Best Cert.]", 1.16400, "#d9480f"),
+        ("DVP Heuristic 120-cell (2026)", 1.17410, "#868e96"),
+        ("Bene-Vertesi Ceiling", 1.18655924, "#5f3dc4"),
     ]
     y_a = np.arange(len(items_a))
     for i, (lbl, val, col) in enumerate(items_a):
@@ -145,10 +154,15 @@ def make_fig2():
         if "Ceiling" in lbl:
             ax1.scatter([val], [i], marker="D", color=col, s=55, zorder=4)
             ax1.hlines(i, 1.08, val, color=col, linestyle="--", linewidth=1.2, alpha=0.65)
+            x_off = 0.0035
+        elif "Heuristic" in lbl:
+            ax1.barh(i, val - 1.08, left=1.08, height=0.62, color=col, alpha=0.55, edgecolor="#495057", hatch="//", linewidth=0.7)
+            x_off = 0.0018
         else:
             ax1.barh(i, val - 1.08, left=1.08, height=0.62, color=col, alpha=0.88, edgecolor="none")
-        ax1.text(val + 0.0018, i, f"{val:.5f}", va="center", ha="left", fontsize=7.6,
-                 fontweight="bold" if ("Record" in lbl or "Best CAP" in lbl) else "normal")
+            x_off = 0.0018
+        ax1.text(val + x_off, i, f"{val:.5f}", va="center", ha="left", fontsize=7.6,
+                 fontweight="bold" if ("Best" in lbl) else "normal")
 
     ax1.axhline(4.0, color="#adb5bd", linestyle="-", linewidth=0.8)
     ax1.text(1.083, 3.55, "$K_G(3 \\to 2)$", fontsize=8.5, fontweight="bold", color="#212529")
